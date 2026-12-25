@@ -1,0 +1,58 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Una Navidad para ti</title>
+<meta name="claude:search" content="Tarjeta de Navidad animada en español para una persona especial. Un árbol de luces en doble hélice bajo la nieve; al tocar el botón se enciende la estrella y aparece un mensaje.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,400&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Una sola noche: árbol al centro, saludo arriba, mensaje abajo */
+:root{color-scheme:dark;--noche:#0d1b33;--nieve:#f3f6ff;--oro:#ffd36b;--rubi:#ff6b81;--pino:#6fe3b4}
+body{background:radial-gradient(120% 80% at 50% 30%,#1c3563,var(--noche) 70%) fixed,var(--noche);color:var(--nieve);font:400 17px/1.65 Nunito,system-ui,sans-serif}
+main{max-width:34rem;margin:0 auto;padding-block:28px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center}
+h1{font:500 clamp(2.1rem,9vw,3.2rem)/1.1 Fraunces,Georgia,serif;margin:0;text-wrap:balance}
+#para{font:italic 400 1.25rem Fraunces,Georgia,serif;color:var(--oro);margin:0 0 6px}
+canvas{display:block;width:100%;height:420px}
+button{font:700 1rem Nunito,system-ui,sans-serif;background:var(--oro);color:var(--noche);border:0;border-radius:99px;padding:13px 26px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--nieve);outline-offset:3px}
+#carta p{margin:0 0 14px;text-wrap:pretty}
+#firma{font:italic 400 1.2rem Fraunces,Georgia,serif;color:var(--rubi)}
+</style>
+<main>
+  <p id="para">Para ti</p>
+  <h1>Feliz Navidad</h1>
+  <canvas id="c" role="img" aria-label="Árbol de Navidad formado por una doble hélice de luces"></canvas>
+  <button id="b" type="button">Enciende la estrella</button>
+  <div id="carta" hidden aria-live="polite">
+    <p>Esta noche el cielo está lleno de luces, pero la que yo busco eres tú.</p>
+    <p>Me encanta cómo un mensaje tuyo me cambia el día, y cómo te me quedas en el pensamiento mucho después de decir adiós.</p>
+    <p>Si pudiera pedir un regalo, sería tenerte cerca: un abrazo largo, tu risa y muchas navidades a tu lado.</p>
+    <p id="firma">Siempre tuyo, Dante</p>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id), c=$('c'), x=c.getContext('2d');
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w,h,on=false;
+function nombre(){const n=location.hash.slice(1).replace(/-/g,' ').trim();$('para').textContent=n?'Para ti, '+n:'Para ti'}
+addEventListener('hashchange',nombre);nombre();
+const copos=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.6,v:Math.random()*.0009+.0004}));
+function medir(){const d=devicePixelRatio||1;w=c.clientWidth;h=c.clientHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);if(quieto)dibujar(0)}
+function punto(px,py,r,col,a){x.globalAlpha=a;x.fillStyle=col;x.shadowColor=col;x.shadowBlur=r*3;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+function dibujar(t){
+  x.clearRect(0,0,w,h);
+  const cx=w/2, top=50, alto=h-90, ancho=Math.min(w*.4,150);
+  for(let i=0;i<=80;i++){
+    const f=i/80, a=f*Math.PI*7+t/1400, r=8+f*ancho, y=top+f*alto;
+    const p=[0,Math.PI].map(o=>({x:cx+Math.cos(a+o)*r,y,z:Math.sin(a+o)}));
+    if(i%4==0){x.globalAlpha=.25;x.shadowBlur=0;x.strokeStyle='#f3f6ff';x.beginPath();x.moveTo(p[0].x,y);x.lineTo(p[1].x,y);x.stroke()}
+    p.forEach((q,k)=>punto(q.x,q.y,2.6+q.z,k?'#6fe3b4':(i%3?'#ff6b81':'#ffd36b'),.65+q.z*.35));
+  }
+  const R=on?20+Math.sin(t/300)*2:13;
+  x.globalAlpha=1;x.fillStyle=on?'#ffd36b':'#7d8bb0';x.shadowColor='#ffd36b';x.shadowBlur=on?35:0;x.beginPath();
+  for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?R*.45:R;x.lineTo(cx+Math.cos(a)*r,30+Math.sin(a)*r)}
+  x.fill();
+  copos.forEach(s=>{if(!quieto)s.y=(s.y+s.v)%1;punto(s.x*w+Math.sin(t/900+s.r*9)*8,s.y*h,s.r,'#f3f6ff',.7)});
+}
+addEventListener('resize',medir);medir();
+if(!quieto)(function loop(t){dibujar(t||0);requestAnimationFrame(loop)})();
+$('b').onclick=()=>{on=true;$('b').hidden=true;$('carta').hidden=false;if(quieto)dibujar(0)};
+</script>
